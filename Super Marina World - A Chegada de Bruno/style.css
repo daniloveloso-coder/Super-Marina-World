@@ -1,0 +1,418 @@
+:root {
+  --bg-dark: #141225;
+  --bezel: #2c2a3e;
+  --bezel-light: #43405e;
+  --bezel-shadow: #0b0a14;
+  --snes-purple: #6b5ce7;
+  --snes-lilac: #a29bfe;
+  --text-light: #f4f3ff;
+  --text-muted: #b2b0cc;
+  --btn-red: #e84142;
+  --btn-yellow: #fbc531;
+  --btn-blue: #2e86de;
+  --btn-green: #2ecc71;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background: radial-gradient(circle at top, #27234a 0%, var(--bg-dark) 70%);
+  color: var(--text-light);
+  font-family: "Courier New", "Lucida Console", monospace;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  gap: 8px;
+}
+
+.cabinet-bar {
+  width: 100%;
+  max-width: 1060px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  background: linear-gradient(180deg, #36334d 0%, #242236 100%);
+  border: 2px solid var(--bezel-light);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 var(--bezel-shadow);
+}
+
+.cabinet-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.dot.red { background: var(--btn-red); }
+.dot.yellow { background: var(--btn-yellow); }
+.dot.blue { background: var(--btn-blue); }
+.dot.green { background: var(--btn-green); }
+
+.brand-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-left: 6px;
+  color: #f9f7ff;
+  text-shadow: 2px 2px 0 #131120;
+}
+
+.cabinet-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.retro-btn {
+  background: #3d395c;
+  color: #fff;
+  border: 2px solid #6b6594;
+  border-bottom-width: 4px;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+
+.retro-btn:hover {
+  background: #524d7a;
+}
+
+.retro-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.retro-btn.active {
+  background: var(--snes-purple);
+  border-color: var(--snes-lilac);
+}
+
+.screen-bezel {
+  width: 100%;
+  max-width: 1060px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #322f47 0%, #1f1d30 100%);
+  border: 3px solid #4d496b;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.1),
+    0 12px 30px rgba(0, 0, 0, 0.55);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Container central que garante proporção EXATA 16:9 sem nunca esticar ou distorcer! */
+.stage-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crt-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  max-height: 100%;
+  background: #000;
+  border: 4px solid #100e1c;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px #2a2640,
+    0 0 24px rgba(107, 92, 231, 0.2);
+}
+
+#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.08) 3px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  opacity: 0.55;
+}
+
+.controls-hint {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-shadow: 1px 1px 0 #0b0a14;
+}
+
+.controls-hint strong {
+  color: #ffeaa7;
+}
+
+/* Controles Touch */
+.touch-controls {
+  display: none;
+  flex: 0 0 auto;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px 14px;
+  gap: 12px;
+}
+
+.touch-controls.visible {
+  display: flex;
+}
+
+/* Aviso gentil para girar o celular na horizontal (aparece só em celulares em pé) */
+.rotate-banner {
+  display: none;
+  flex: 0 0 auto;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, #4b3f8a 0%, #6b5ce7 100%);
+  border: 2px solid #ffe66d;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #141225;
+}
+
+.rotate-close {
+  background: rgba(0, 0, 0, 0.28);
+  color: #ffe66d;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  .rotate-banner {
+    display: flex;
+  }
+}
+
+.touch-dpad {
+  display: flex;
+  gap: 12px;
+}
+
+.touch-btn {
+  border: 3px solid rgba(255, 255, 255, 0.42);
+  border-bottom-width: 6px;
+  border-radius: 14px;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.dpad-btn {
+  width: 66px;
+  height: 60px;
+  font-size: 24px;
+  background: linear-gradient(180deg, #524d78 0%, #373355 100%);
+}
+
+.jump-btn {
+  width: 110px;
+  height: 64px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #ff5e57 0%, #d63031 100%);
+  border-color: #ff9f9a;
+  font-size: 15px;
+  line-height: 1.1;
+}
+
+.jump-btn small {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.touch-btn.pressed,
+.touch-btn:active {
+  transform: translateY(3px);
+  border-bottom-width: 3px;
+  filter: brightness(1.18);
+}
+
+/* Celulares e Tablets (geral) */
+@media (pointer: coarse), (max-width: 820px) {
+  #app {
+    padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    gap: 6px;
+  }
+
+  .cabinet-bar {
+    padding: 5px 8px;
+  }
+
+  .brand-label {
+    font-size: 11px;
+  }
+
+  .screen-bezel {
+    padding: 8px;
+    border-radius: 12px;
+    gap: 8px;
+  }
+
+  .touch-controls {
+    display: flex;
+    /* Folga extra embaixo para não ficar colado em barras/badges inferiores */
+    padding: 4px 10px 38px;
+  }
+
+  .touch-controls.hidden-force {
+    display: none;
+  }
+
+  .controls-hint {
+    display: none;
+  }
+}
+
+/* Celular DEITADO (Landscape) — estilo Nintendo Switch!
+   Jogo 16:9 centralizado sem distorção e botões nas laterais (longe da borda inferior!) */
+@media (max-height: 540px) and (orientation: landscape) {
+  #app {
+    padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
+    gap: 0;
+  }
+
+  .cabinet-bar {
+    display: none;
+  }
+
+  .controls-hint {
+    display: none;
+  }
+
+  .screen-bezel {
+    max-width: 100%;
+    padding: 4px;
+    border-width: 2px;
+    border-radius: 10px;
+    gap: 0;
+  }
+
+  .crt-frame {
+    border-width: 2px;
+    border-radius: 6px;
+  }
+
+  .touch-controls {
+    display: flex;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 10px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .touch-controls .touch-dpad,
+  .touch-controls .touch-actions {
+    pointer-events: auto;
+  }
+
+  .touch-dpad {
+    gap: 8px;
+  }
+
+  .touch-btn {
+    opacity: 0.78;
+    backdrop-filter: blur(2px);
+  }
+
+  .dpad-btn {
+    width: 54px;
+    height: 54px;
+    font-size: 20px;
+  }
+
+  .jump-btn {
+    width: 82px;
+    height: 62px;
+    border-radius: 31px;
+    font-size: 13px;
+  }
+}
